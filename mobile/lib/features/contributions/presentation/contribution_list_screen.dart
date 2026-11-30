@@ -77,7 +77,7 @@ class _ContributionListScreenState extends ConsumerState<ContributionListScreen>
       cycleId: cycle.text.trim().isEmpty ? null : cycle.text.trim(),
       memberId: member.text.trim().isEmpty ? null : member.text.trim(),
       fromUtc: start, toUtc: end));
-    load(reset: true);
+    unawaited(load(reset: true));
   }
 
   @override
@@ -122,7 +122,7 @@ class _ContributionListScreenState extends ConsumerState<ContributionListScreen>
             title: Text('Loading more…')),
           if (!loading && next != null) ListTile(
             title: const Text('Load more'),
-            onTap: () => load()),
+            onTap: load),
           if (hasLoaded && next == null && rows.isNotEmpty)
             const ListTile(title: Text('End of contributions')),
         ]),
