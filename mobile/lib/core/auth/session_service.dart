@@ -149,6 +149,11 @@ class SessionService {
     }
   }
 
+  void continueOffline() {
+    identity.signIn('authenticated');
+    phase.change(const AuthSignedIn());
+  }
+
   Future<void> clearLocal() async {
     _generation++;
     _inflight = null;

@@ -22,6 +22,9 @@ final dioProvider = Provider<Dio>((ref) {
       options.extra['startTime'] = DateTime.now();
       try {
         var current = ref.read(accessSessionProvider);
+        if (current == null) {
+          current = await session.refresh();
+        }
         if (current != null && current.expiresAt.isBefore(
             DateTime.now().toUtc().add(const Duration(seconds: 45)))) {
           current = await session.refresh() ?? current;

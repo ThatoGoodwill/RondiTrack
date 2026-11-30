@@ -35,6 +35,9 @@ class _SessionBootstrapState extends ConsumerState<SessionBootstrap> {
           const Text('Could not reach RondiTrack. Your session is still saved.'),
           TextButton(onPressed: () => ref.read(sessionServiceProvider).restore(),
             child: const Text('Try again')),
+          TextButton(onPressed: () =>
+            ref.read(sessionServiceProvider).continueOffline(),
+            child: const Text('View saved stokvels offline')),
           TextButton(onPressed: () => ref.read(sessionServiceProvider).signOut(),
             child: const Text('Sign out')),
         ]))));
