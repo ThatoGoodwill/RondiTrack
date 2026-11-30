@@ -28,7 +28,7 @@ class PendingPayments extends Table {
 
 @DriftDatabase(tables: [CachedHomes, PendingPayments])
 class RondiDatabase extends _$RondiDatabase {
-  RondiDatabase(super.executor);
+  RondiDatabase(super.e);
 
   factory RondiDatabase.open() =>
       RondiDatabase(driftDatabase(name: 'ronditrack_mobile'));

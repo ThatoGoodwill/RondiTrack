@@ -55,6 +55,7 @@ class _ContributionsScreenState extends ConsumerState<ContributionsScreen> {
       _next = null;
       _ended = false;
       _first = true;
+      _loading = false;
       _error = null;
     });
     unawaited(_load(reset: true));
