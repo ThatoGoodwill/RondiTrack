@@ -80,7 +80,7 @@ void main() {
            'userId':'44444444-4444-4444-8444-444444444444',
            'stokvelId': id,
            'contributionCycleId': '22222222-2222-4222-8222-222222222222',
-           'amount':150.50, 'recordedAt':'2026-11-21T10:30:00Z'},
+           'amountCents':15050, 'cycleLabel': '2026-11', 'recordedAt':'2026-11-21T10:30:00Z'},
         ],
         'nextPageToken': null,
       },

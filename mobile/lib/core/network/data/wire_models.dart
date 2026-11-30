@@ -52,7 +52,8 @@ abstract class ContributionWire with _$ContributionWire {
     required String userId,
     required String stokvelId,
     required String contributionCycleId,
-    required num amount,
+    required int amountCents,
+    required String cycleLabel,
     required String recordedAt,
   }) = _ContributionWire;
 

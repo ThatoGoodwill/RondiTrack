@@ -48,8 +48,8 @@ API responses are parsed only under `data/`. These are the translations:
 - `HomeStokvelWire` => `HomeEntry` and `Membership`, with role from the *stokvel* record.
 - `HomeCycleWire` => `CurrentCycle`: exact string statuses to enums, int cents as `Cents`,
   `endsOn` preserved as SA calendar `YYYY-MM-DD`, and UTC timestamps parsed to UTC.
-- `ContributionWire.amount` is decimal **rands**, converted once to integer cents;
-  a value with fractional cents is rejected.
+- `ContributionWire.amount` is integer **cents**, held as Cents;
+  the API never exposes float money in this response.
 - `PayoutOrderWire` => payout-domain model, with the server's entry order and
   `nextMemberId` kept unchanged. No rotation maths or sorting in Flutter.
 - `ActivityPageWire`: activity visible to the signed-in member; the first

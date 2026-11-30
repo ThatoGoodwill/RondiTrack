@@ -78,11 +78,7 @@ HomeEntry mapHomeWire(HomeStokvelWire data) {
 }
 
 ContributionEntry mapContributionWire(ContributionWire data) {
-  final rands = data.amount;
-  final cents = (rands * 100).round();
-  if ((rands * 100 - cents).abs() > 0.000001) {
-    throw const UnexpectedFailure();
-  }
+  final cents = data.amountCents;
   return ContributionEntry(
     id: data.id,
     userId: data.userId,

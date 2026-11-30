@@ -136,7 +136,7 @@ class SessionService {
         return;
       }
       final session = await refresh();
-      if (session == null && phase.build() is! AuthSignedOut) {
+      if (session == null) {
         phase.change(const AuthSignedOut());
       }
     } on OfflineFailure {

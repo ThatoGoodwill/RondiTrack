@@ -452,15 +452,16 @@
         }
       },
       "ContributionResponse": {
+        "type": "object",
         "required": [
           "id",
           "stokvelId",
           "userId",
           "contributionCycleId",
-          "amount",
-          "recordedAt"
+          "amountCents",
+          "recordedAt",
+          "cycleLabel"
         ],
-        "type": "object",
         "properties": {
           "id": {
             "type": "string",
@@ -478,13 +479,16 @@
             "type": "string",
             "format": "uuid"
           },
-          "amount": {
-            "type": "number",
-            "format": "double"
+          "amountCents": {
+            "type": "integer",
+            "format": "int64"
           },
           "recordedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "cycleLabel": {
+            "type": "string"
           }
         }
       },
