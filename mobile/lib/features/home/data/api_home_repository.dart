@@ -32,8 +32,8 @@ class ApiHomeRepository implements HomeRepository {
     } on Object catch (error) {
       final failure = mapFailure(error);
       if (failure is OfflineFailure || failure is ServerFailure) {
-        final cached = await (db?.select(db!.homeSnapshots)
-          ..where((row) => row.id.equals('home')))?.getSingleOrNull();
+        final cached = db == null ? null : await (db!.select(db!.homeSnapshots)
+          ..where((row) => row.id.equals('home'))).getSingleOrNull();
         if (cached != null) {
           cacheHealth?.stale(cached.fetchedAt);
           final wire = HomeWireResponse.fromJson(
@@ -73,8 +73,8 @@ class ApiHomeRepository implements HomeRepository {
     } on Object catch (error) {
       final failure = mapFailure(error);
       if (failure is OfflineFailure || failure is ServerFailure) {
-        final cached = await (db?.select(db!.detailSnapshots)
-          ..where((row) => row.stokvelId.equals(stokvelId)))?.getSingleOrNull();
+        final cached = db == null ? null : await (db!.select(db!.detailSnapshots)
+          ..where((row) => row.stokvelId.equals(stokvelId))).getSingleOrNull();
         final entries = await loadHome(persona);
         if (cached != null) {
           HomeEntry? entry;
