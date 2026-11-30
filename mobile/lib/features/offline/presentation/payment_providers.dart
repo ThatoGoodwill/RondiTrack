@@ -26,3 +26,22 @@ Future<PaymentResult> submitPayment(WidgetRef ref, {
   }
   return result;
 }
+
+final pendingPaymentCountProvider =
+    FutureProvider.autoDispose.family<int, String>((ref, stokvelId) async {
+  final owner = ref.watch(currentUserIdProvider);
+  if (owner == null) return 0;
+  final all = await ref.watch(paymentOutboxProvider).db.pendingFor(owner);
+  return all.where((item) => item.stokvelId == stokvelId).length;
+});
+
+Future<List<PaymentResult>> retryPendingPayments(WidgetRef ref,
+    String stokvelId) async {
+  final owner = ref.read(currentUserIdProvider);
+  if (owner == null) return const <PaymentResult>[];
+  final outcome = await ref.read(paymentOutboxProvider).retryPending(owner);
+  ref.invalidate(pendingPaymentCountProvider(stokvelId));
+  ref.invalidate(stokvelDetailsProvider(stokvelId));
+  ref.invalidate(memberHomeProvider);
+  return outcome;
+}
