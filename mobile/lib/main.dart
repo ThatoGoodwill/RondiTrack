@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'app/ronditrack_app.dart';
+import 'core/auth/session_bootstrap.dart';
 import 'core/config/app_config.dart';
 import 'core/network/client.dart';
 import 'core/network/failure.dart';
@@ -13,5 +13,5 @@ void main() {
     retry: (attempt, error) =>
       error is OfflineFailure && attempt < 2
         ? Duration(milliseconds: 250 * (attempt + 1)) : null,
-    child: RondiTrackApp(config: config)));
+    child: SessionBootstrap(config: config)));
 }

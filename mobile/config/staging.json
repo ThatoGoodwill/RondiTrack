@@ -1,1 +1,1 @@
-{"flavor":"staging","apiBaseUrl":"https://api-staging.example.invalid"}
+{"flavor":"staging","apiBaseUrl":"https://api-staging.example.invalid","refreshCookieName":"refresh_token"}
