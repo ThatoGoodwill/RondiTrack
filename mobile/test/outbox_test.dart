@@ -95,7 +95,7 @@ void main() {
     expect(await outbox.pendingCount(), 1);
   });
 
-  test('409 refusal removes outbox item rather than retrying', () async {
+  test('409 keeps an unconfirmed payment for human review', () async {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     final outbox = ContributionOutbox(db, scriptedDio(onPost: (request) async {
@@ -104,8 +104,8 @@ void main() {
           statusCode: 409));
     }));
     await outbox.queue(stokvelId: stokvel, cycleId: cycle, amountCents: 100);
-    await outbox.sendPending();
-    expect(await outbox.pendingCount(), 0);
+    await expectLater(outbox.sendPending(), throwsA(isA<ConflictFailure>()));
+    expect(await outbox.pendingCount(), 1);
   });
 
   test('outbox survives database close and reopen with the same key', () async {
