@@ -4,6 +4,7 @@ import '../../../core/auth/auth_state.dart';
 import '../../../core/auth/session_service.dart';
 import '../../../core/widgets/failure_message.dart';
 import '../../contributions/presentation/providers.dart';
+import '../../profile/presentation/providers.dart';
 import '../../home/presentation/providers.dart';
 
 class ActivityScreen extends ConsumerWidget {
@@ -28,10 +29,16 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final persona = ref.watch(fakeAuthProvider);
+    final profile = ref.watch(memberProfileProvider);
     return Scaffold(appBar: AppBar(title: const Text('Profile')),
       body: ListView(children: [
         ListTile(title: const Text('Signed in as'),
-          subtitle: Text(persona ?? 'Signed out')),
+          subtitle: profile.when(
+            data: (member) => Text('${member.name} • ${member.email}'),
+            loading: () => const Text('Loading account…'),
+            error: (_, _) => Text(persona == null
+              ? 'Signed out' : 'Account details unavailable'),
+          )),
         ListTile(title: const Text('Sign out'),
           leading: const Icon(Icons.logout),
           onTap: () async {
