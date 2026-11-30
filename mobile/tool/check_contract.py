@@ -85,6 +85,7 @@ def cs_record_fields(path, name):
 
 api_types = {
     "HomeResponse": ("RondiTrack.Api/Contracts/HomeContracts.cs", "HomeResponse"),
+    "ContributionResponse": ("RondiTrack.Api/Contracts/ContributionResponse.cs", "ContributionResponse"),
     "HomeStokvelResponse": ("RondiTrack.Api/Contracts/HomeContracts.cs", "HomeStokvelResponse"),
     "HomeCycleResponse": ("RondiTrack.Api/Contracts/HomeContracts.cs", "HomeCycleResponse"),
     "PayoutOrderResponse": ("RondiTrack.Api/Contracts/PayoutOrderResponse.cs", "PayoutOrderResponse"),

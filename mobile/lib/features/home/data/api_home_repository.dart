@@ -78,15 +78,10 @@ HomeEntry mapHomeWire(HomeStokvelWire data) {
 }
 
 ContributionEntry mapContributionWire(ContributionWire data) {
-  final rands = data.amount;
-  final cents = (rands * 100).round();
-  if ((rands * 100 - cents).abs() > 0.000001) {
-    throw const UnexpectedFailure();
-  }
   return ContributionEntry(
     id: data.id,
     userId: data.userId,
-    amountCents: Cents(cents),
+    amountCents: Cents(data.amountCents),
     recordedAtUtc: DateTime.parse(data.recordedAt).toUtc(),
     status: ContributionStatus.recorded,
   );

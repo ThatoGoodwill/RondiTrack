@@ -52,8 +52,9 @@ abstract class ContributionWire with _$ContributionWire {
     required String userId,
     required String stokvelId,
     required String contributionCycleId,
-    required num amount,
+    required int amountCents,
     required String recordedAt,
+    required String cycleLabel,
   }) = _ContributionWire;
 
   factory ContributionWire.fromJson(Map<String, dynamic> json) =>
