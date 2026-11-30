@@ -1,8 +1,7 @@
 # RondiTrack — today's tutor walkthrough
 
 This document separates functionality checked in source code from physical-device
-or live API demonstrations that still need evidence. Use the *same code* as the
-open PR #16; do not describe a proposed push integration as a delivered feature.
+or live API demonstrations that still need evidence. Use the code on **main**, merged through PR #16; do not describe a proposed feature as a live-tested feature.
 
 ## Get the dev app running
 
