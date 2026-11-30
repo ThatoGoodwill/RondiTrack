@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:dio/dio.dart';
+import '../../features/offline/data/rondi_database.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../network/client.dart';
 import '../network/failure.dart';
@@ -71,7 +73,7 @@ class SessionManager {
   final RefreshStore store;
   final String cookieName;
   final void Function(AccessSession, String) onSignedIn;
-  final void Function() onSignedOut;
+  final FutureOr<void> Function() onSignedOut;
 
   AccessSession? current;
   Future<AccessSession>? _refreshing;
@@ -163,7 +165,7 @@ class SessionManager {
   Future<void> clearLocal() async {
     ++_generation;
     current = null;
-    onSignedOut();
+    await onSignedOut();
     await store.clear();
   }
 
@@ -193,10 +195,11 @@ final sessionManagerProvider = Provider<SessionManager>((ref) {
       ref.read(fakeAuthProvider.notifier).signIn(persona);
       ref.read(sessionPhaseProvider.notifier).set(const SignedInSession());
     },
-    onSignedOut: () {
+    onSignedOut: () async {
       ref.read(accessSessionProvider.notifier).clear();
       ref.read(fakeAuthProvider.notifier).signOut();
       ref.read(sessionPhaseProvider.notifier).set(const SignedOutSession());
+      await ref.read(rondiDatabaseProvider).wipeAll();
     },
   );
 });
