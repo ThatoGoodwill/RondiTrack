@@ -2,12 +2,14 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/app_config.dart';
 import 'session.dart';
+import '../auth/session_service.dart';
 
 /// Base URL is always supplied by the selected build flavour.
 final appConfigProvider = Provider<AppConfig>((ref) => AppConfig.load());
 
 final dioProvider = Provider<Dio>((ref) {
   final config = ref.watch(appConfigProvider);
+  final session = ref.watch(sessionServiceProvider);
   final dio = Dio(BaseOptions(
     baseUrl: config.apiBaseUrl.toString(),
     connectTimeout: const Duration(seconds: 5),
@@ -16,21 +18,56 @@ final dioProvider = Provider<Dio>((ref) {
     responseType: ResponseType.json,
   ));
   dio.interceptors.add(InterceptorsWrapper(
-    onRequest: (options, handler) {
-      final token = ref.read(accessSessionProvider)?.token;
-      if (token != null) options.headers['Authorization'] = 'Bearer $token';
+    onRequest: (options, handler) async {
       options.extra['startTime'] = DateTime.now();
-      handler.next(options);
+      try {
+        var current = ref.read(accessSessionProvider);
+        if (current != null && current.expiresAt.isBefore(
+            DateTime.now().toUtc().add(const Duration(seconds: 45)))) {
+          current = await session.refresh() ?? current;
+        }
+        if (current != null) {
+          options.headers['Authorization'] = 'Bearer ${current.token}';
+          options.extra['sentToken'] = current.token;
+        }
+        handler.next(options);
+      } on Object catch (error) {
+        handler.reject(DioException(requestOptions: options, error: error));
+      }
     },
     onResponse: (response, handler) {
       logSafeRequest(response.requestOptions, response.statusCode,
-          response.headers.value('X-Correlation-ID'));
+        response.headers.value('X-Correlation-ID'));
       handler.next(response);
     },
-    onError: (error, handler) {
-      logSafeRequest(error.requestOptions, error.response?.statusCode,
-          error.response?.headers.value('X-Correlation-ID'));
-      handler.next(error);
+    onError: (error, handler) async {
+      final request = error.requestOptions;
+      logSafeRequest(request, error.response?.statusCode,
+        error.response?.headers.value('X-Correlation-ID'));
+      if (error.response?.statusCode != 401 ||
+          request.extra['replayed'] == true ||
+          ref.read(accessSessionProvider) == null) {
+        handler.next(error);
+        return;
+      }
+      try {
+        final oldToken = request.extra['sentToken'];
+        var latest = ref.read(accessSessionProvider);
+        // A 401 from a previous access token must not rotate the cookie twice.
+        if (latest?.token == oldToken) {
+          latest = await session.refresh();
+        }
+        if (latest == null) {
+          handler.next(error);
+          return;
+        }
+        request.headers['Authorization'] = 'Bearer ${latest.token}';
+        request.extra['replayed'] = true;
+        final answer = await session.raw.fetch<dynamic>(request);
+        handler.resolve(answer);
+      } on Object catch (caught) {
+        handler.reject(caught is DioException ? caught : error);
+      }
     },
   ));
   ref.onDispose(dio.close);

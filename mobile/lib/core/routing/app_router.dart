@@ -6,8 +6,10 @@ import '../config/app_config.dart';
 import '../layout/breakpoints.dart';
 import '../network/failure.dart';
 import '../network/session.dart';
-import '../../features/auth/data/auth_api.dart';
+
 import '../../features/auth/presentation/sign_in_screen.dart';
+import '../../features/auth/presentation/register_screen.dart';
+import '../auth/session_service.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/home/presentation/providers.dart';
 import '../../features/stokvel/presentation/stokvel_list_screen.dart';
@@ -47,6 +49,7 @@ final appRouterProvider = Provider.family<GoRouter, AppConfig>((ref, config) {
     ),
     routes: [
       GoRoute(path: '/sign-in', builder: (_, _) => const SignInScreen()),
+      GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) =>
             _AppShell(shell: shell, config: config),
@@ -160,22 +163,38 @@ class _PersonaDevScreenState extends ConsumerState<_PersonaDevScreen> {
   Future<void> switchTo(String person) async {
     if (busy) return;
     setState(() { busy = true; error = null; });
-    const password = String.fromEnvironment('seedPassword');
     final email = _seedEmail(person);
-    if (password.isEmpty || email.isEmpty) {
+    if (email.isEmpty) {
       setState(() {
-        error = const RuleFailure('Provide seed emails and password with --dart-define.');
+        error = const RuleFailure('Provide dev seed emails with --dart-define.');
         busy = false;
       });
       return;
     }
+    final field = TextEditingController();
+    final password = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Password for $person'),
+        content: TextField(controller: field, obscureText: true,
+          autofocus: true, decoration: const InputDecoration(
+            labelText: 'Seed account password')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(context, field.text),
+            child: const Text('Sign in')),
+        ],
+      ),
+    );
+    field.dispose();
+    if (password == null || password.isEmpty) {
+      if (mounted) setState(() => busy = false);
+      return;
+    }
     try {
-      // Clear the last user before any network request, so stale balances
-      // cannot be displayed as the newly authenticated identity.
-      ref.read(accessSessionProvider.notifier).clear();
-      final session = await ref.read(authApiProvider).login(email, password);
-      ref.read(accessSessionProvider.notifier).start(session.token, session.expiresAt);
-      ref.read(fakeAuthProvider.notifier).signIn(person);
+      await ref.read(sessionServiceProvider).signIn(
+        email, password, persona: person);
       if (mounted) context.go('/home');
     } on Object catch (e) {
       if (mounted) setState(() =>

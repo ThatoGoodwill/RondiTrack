@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/failure.dart';
+import 'package:go_router/go_router.dart';
 import '../data/auth_api.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
@@ -66,6 +67,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           FilledButton(key: const Key('login-submit'),
             onPressed: _busy ? null : _submit,
             child: _busy ? const Text('Signing in...') : const Text('Sign in')),
+          TextButton(onPressed: () => context.go('/register'),
+            child: const Text('Create an account')),
         ],
       ),
     )),

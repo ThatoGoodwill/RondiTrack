@@ -4,7 +4,7 @@ import '../../../core/network/client.dart';
 import '../../../core/network/failure_mapper.dart';
 import '../../../core/network/data/wire_models.dart';
 import '../../../core/network/session.dart';
-import '../../../core/auth/auth_state.dart';
+import '../../../core/auth/session_service.dart';
 
 /// Contract: POST /api/v1/auth/login => accessToken and expiresAt.
 class AuthApi {
@@ -32,7 +32,6 @@ final authApiProvider = Provider<AuthApi>(
 /// Only keep the access token in memory; cookie refresh is Week 11 Day 2.
 Future<void> signInWithApi(WidgetRef ref, String email, String password,
     {required String persona}) async {
-  final session = await ref.read(authApiProvider).login(email, password);
-  ref.read(accessSessionProvider.notifier).start(session.token, session.expiresAt);
-  ref.read(fakeAuthProvider.notifier).signIn(persona);
+  await ref.read(sessionServiceProvider).signIn(email, password,
+    persona: persona);
 }
