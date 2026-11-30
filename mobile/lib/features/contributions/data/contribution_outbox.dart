@@ -9,9 +9,10 @@ import '../../../core/network/failure_mapper.dart';
 const outboxMaxAge = Duration(days: 6);
 
 class ContributionOutbox {
-  const ContributionOutbox(this.db, this.dio);
+  ContributionOutbox(this.db, this.dio);
   final AppDatabase db;
   final Dio dio;
+  Future<void>? _inflight;
 
   Future<String> queue({
     required String stokvelId,
@@ -49,7 +50,15 @@ class ContributionOutbox {
       (await (db.select(db.pendingContributions)
         ..where((row) => row.key.equals(key))).getSingleOrNull()) != null;
 
-  Future<void> sendPending() async {
+  Future<void> sendPending() {
+    final existing = _inflight;
+    if (existing != null) return existing;
+    final future = _sendPending();
+    _inflight = future;
+    return future.whenComplete(() => _inflight = null);
+  }
+
+  Future<void> _sendPending() async {
     final rows = await (db.select(db.pendingContributions)
       ..orderBy([(row) => OrderingTerm.asc(row.createdAt)])).get();
     for (final row in rows) {
