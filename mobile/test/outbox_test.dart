@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
+import 'package:ronditrack_mobile/core/network/failure.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ronditrack_mobile/core/data/app_database.dart';
 import 'package:ronditrack_mobile/features/contributions/data/contribution_outbox.dart';
@@ -36,6 +37,19 @@ void main() {
     final second = await outbox.queue(stokvelId: stokvel, cycleId: cycle,
       amountCents: 45000);
     expect(first, second);
+    expect(await outbox.pendingCount(), 1);
+  });
+
+  test('a changed amount must not inherit an old pending payment', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final outbox = ContributionOutbox(db, scriptedDio(onPost: (request) async =>
+      Response<dynamic>(requestOptions: request, statusCode: 201)));
+    await outbox.queue(stokvelId: stokvel, cycleId: cycle, amountCents: 10000);
+    await expectLater(
+      outbox.queue(stokvelId: stokvel, cycleId: cycle, amountCents: 25000),
+      throwsA(isA<ConflictFailure>()),
+    );
     expect(await outbox.pendingCount(), 1);
   });
 
