@@ -10,6 +10,8 @@ import '../../home/presentation/providers.dart';
 import '../domain/actions.dart';
 import '../domain/statuses.dart';
 import '../../offline/presentation/pay_contribution_dialog.dart';
+import '../../offline/presentation/payment_providers.dart';
+import '../../offline/domain/payment_outcome.dart';
 
 class StokvelScreen extends StatelessWidget {
   const StokvelScreen({required this.initialId, super.key});
@@ -31,6 +33,7 @@ class StokvelDetailsBody extends ConsumerWidget {
   final String stokvelId;
   @override Widget build(BuildContext context, WidgetRef ref) {
     final details = ref.watch(stokvelDetailsProvider(stokvelId));
+    final pending = ref.watch(pendingPaymentCountProvider(stokvelId)).value ?? 0;
     return details.when(
       loading: () => const Center(child: CircularProgressIndicator(key: Key('detail-loading'))),
       error: (e, _) => FailureMessage(error: e,
@@ -46,6 +49,18 @@ class StokvelDetailsBody extends ConsumerWidget {
             subtitle: Text('${entry.membership.role.label} · ${cycle?.status.label ?? 'No cycle'}')),
           ListTile(title: const Text('Paid this cycle'), subtitle: Text(cycle?.paidCents.formatZa() ?? '—')),
           ListTile(title: const Text('Still owed'), subtitle: Text(cycle?.owedCents.formatZa() ?? '—')),
+          if (pending > 0) ListTile(
+            title: Text('$pending pending contribution(s)'),
+            subtitle: const Text('Not yet paid. Try again with the same payment key.'),
+            trailing: const Icon(Icons.refresh),
+            onTap: () async {
+              final results = await retryPendingPayments(ref, stokvelId);
+              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(results.any((result) =>
+                  result.outcome == PaymentOutcome.paid)
+                    ? 'Payment confirmed by the server.'
+                    : 'Still pending. Try again when online.')));
+            }),
           ListTile(title: const Text('All contributions'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.go('/stokvels/$stokvelId/contributions')),
