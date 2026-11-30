@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ronditrack_mobile/core/network/failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ronditrack_mobile/features/home/data/fake_home_repository.dart';
@@ -20,7 +21,7 @@ class NomsaAuth extends FakeAuth {
 
 class FailingHomeRepository implements HomeRepository {
   @override
-  Future<List<HomeEntry>> loadHome(String persona) async => throw StateError('offline');
+  Future<List<HomeEntry>> loadHome(String persona) async => throw const OfflineFailure();
   @override
   Future<StokvelDetails> loadDetail(String persona, String stokvelId) async =>
     throw StateError('offline');
