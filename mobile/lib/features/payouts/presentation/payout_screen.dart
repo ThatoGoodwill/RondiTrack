@@ -5,7 +5,7 @@ import '../../../core/routing/routes.dart';
 import '../../../core/theme/rondi_theme.dart';
 import '../../home/presentation/providers.dart';
 import '../../../core/widgets/failure_message.dart';
-import '../data/payout_write_repository.dart';
+import 'payout_write_provider.dart';
 import '../../../core/network/failure.dart';
 import '../../home/presentation/view_state.dart';
 import '../../stokvel/domain/statuses.dart';
