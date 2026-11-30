@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/money/cents.dart';
 import '../../../core/layout/breakpoints.dart';
@@ -46,6 +47,9 @@ class StokvelDetailsBody extends ConsumerWidget {
             subtitle: Text('${entry.membership.role.label} · ${cycle?.status.label ?? 'No cycle'}')),
           ListTile(title: const Text('Paid this cycle'), subtitle: Text(cycle?.paidCents.formatZa() ?? '—')),
           ListTile(title: const Text('Still owed'), subtitle: Text(cycle?.owedCents.formatZa() ?? '—')),
+          ListTile(title: const Text('All contributions'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/stokvels/$stokvelId/contributions')),
           for (final item in detail.contributions)
             ListTile(title: const Text('Contribution'), subtitle: Text(item.amountCents.formatZa())),
           if (cycle != null) ListTile(

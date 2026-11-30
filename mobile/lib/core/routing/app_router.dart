@@ -17,6 +17,7 @@ import '../../features/stokvel/presentation/stokvel_screen.dart';
 import '../../features/stokvel/presentation/cycle_screen.dart';
 import '../../features/payouts/presentation/providers.dart';
 import '../../features/payouts/presentation/payout_screen.dart';
+import '../../features/contributions/presentation/contribution_list_screen.dart';
 import '../../features/shell/presentation/tabs.dart';
 import '../../features/invites/presentation/invite_screen.dart';
 import 'auth_redirect.dart';
@@ -66,6 +67,9 @@ final appRouterProvider = Provider.family<GoRouter, AppConfig>((ref, config) {
                 GoRoute(path: ':id',
                   builder: (_, state) => StokvelScreen(
                     initialId: state.pathParameters['id']!), routes: [
+                    GoRoute(path: 'contributions',
+                      builder: (_, state) => ContributionListScreen(
+                        stokvelId: state.pathParameters['id']!)),
                     GoRoute(path: 'cycles/:cycleId',
                       builder: (_, state) => CycleScreen(
                         stokvelId: state.pathParameters['id']!,
