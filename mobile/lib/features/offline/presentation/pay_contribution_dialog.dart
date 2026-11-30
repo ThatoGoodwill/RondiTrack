@@ -41,8 +41,9 @@ class _PayContributionDialogState extends ConsumerState<PayContributionDialog> {
         amount: cents);
       if (!mounted) return;
       if (result.outcome == PaymentOutcome.paid) {
+        final messenger = ScaffoldMessenger.of(context);
         Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           const SnackBar(content: Text('Contribution recorded.')));
       } else {
         setState(() => message = result.message ??
