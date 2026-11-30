@@ -32,7 +32,6 @@ final appRouterProvider = Provider.family<GoRouter, AppConfig>((ref, config) {
     ref.invalidate(stokvelDetailsProvider);
     ref.invalidate(activityFeedProvider);
     ref.invalidate(payoutOrderProvider);
-    if (next == null) ref.read(accessSessionProvider.notifier).clear();
     refresh.refresh();
   });
   ref.onDispose(refresh.dispose);
