@@ -30,7 +30,7 @@ final authApiProvider = Provider<AuthApi>(
 );
 
 /// Only keep the access token in memory; cookie refresh is Week 11 Day 2.
-Future<void> signInWithApi(WidgetRef ref, String email, String password,
+Future<void> signInThroughApi(WidgetRef ref, String email, String password,
     {required String persona}) async {
   final session = await ref.read(authApiProvider).login(email, password);
   ref.read(accessSessionProvider.notifier).start(session.token, session.expiresAt);
