@@ -56,3 +56,10 @@ dev_xml.mkdir(parents=True, exist_ok=True)
   </domain-config>
 </network-security-config>
 """, encoding="utf-8")
+
+# Prevent Android auto-backup from restoring encrypted tokens without their key.
+if manifest.exists():
+    content = manifest.read_text(encoding="utf-8")
+    if 'android:allowBackup=' not in content:
+        content = content.replace('<application ', '<application android:allowBackup="false" ', 1)
+    manifest.write_text(content, encoding="utf-8")
