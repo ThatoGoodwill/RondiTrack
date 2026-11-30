@@ -70,10 +70,12 @@ void main() {
       amountCents: 45000);
     await outbox.sendPending();
     expect(await outbox.pendingCount(), 1);
+    expect(await outbox.isPending(key), isTrue);
     failed = false;
     await outbox.sendPending();
     expect(sent, [key, key]);
     expect(await outbox.pendingCount(), 0);
+    expect(await outbox.isPending(key), isFalse);
   });
 
   test('429 retains the same key and waits as directed by API', () async {
