@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/dates/sa_days.dart';
@@ -30,7 +31,7 @@ class _ContributionListScreenState extends ConsumerState<ContributionListScreen>
   @override
   void initState() {
     super.initState();
-    Future<void>.microtask(() => load(reset: true));
+    unawaited(Future<void>.microtask(() => load(reset: true)));
   }
 
   @override
