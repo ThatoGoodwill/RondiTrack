@@ -30,7 +30,7 @@ class HomeScreen extends ConsumerWidget {
             child: Text('You do not belong to any stokvels yet. Ask for an invite.')))
           : RefreshIndicator(onRefresh: () => ref.refresh(memberHomeProvider.future).then<void>((_) {}),
             child: ListView.builder(key: const Key('home-list'), itemCount: entries.length,
-              itemBuilder: (context, i) => _card(context, entries[i])))),
+              itemBuilder: (context, i) => _card(context, entries[i]))))),
       ]));
   }
   Widget _card(BuildContext context, HomeEntry entry) {
