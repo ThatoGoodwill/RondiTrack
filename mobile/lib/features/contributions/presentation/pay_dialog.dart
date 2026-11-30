@@ -44,6 +44,7 @@ Future<void> showPayDialog(BuildContext context, WidgetRef ref, {
                 amountCents: parsed.cents.value);
               await outbox.sendPending();
               ref.invalidate(memberHomeProvider);
+              // Each Riverpod provider is invalidated independently after payment.
               // ignore: cascade_invocations
               ref.invalidate(stokvelDetailsProvider(stokvelId));
               if (dialogContext.mounted) {
