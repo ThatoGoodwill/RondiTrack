@@ -1,0 +1,26 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/money/cents.dart';
+import '../../home/presentation/providers.dart';
+import '../data/payment_outbox.dart';
+import '../domain/payment_outcome.dart';
+
+Future<PaymentResult> submitPayment(WidgetRef ref, {
+  required String stokvelId,
+  required String cycleId,
+  required Cents amount,
+}) async {
+  final owner = ref.read(currentUserIdProvider);
+  if (owner == null) {
+    throw StateError('Sign in again to record a contribution.');
+  }
+  final outbox = ref.read(paymentOutboxProvider);
+  final payment = await outbox.enqueue(
+    userId: owner, stokvelId: stokvelId,
+    cycleId: cycleId, amountCents: amount.value);
+  final result = await outbox.send(payment);
+  if (result.outcome == PaymentOutcome.paid) {
+    ref.invalidate(memberHomeProvider);
+    ref.invalidate(stokvelDetailsProvider(stokvelId));
+  }
+  return result;
+}

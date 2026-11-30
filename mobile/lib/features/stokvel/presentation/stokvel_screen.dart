@@ -8,6 +8,7 @@ import '../../../core/widgets/failure_message.dart';
 import '../../home/presentation/providers.dart';
 import '../domain/actions.dart';
 import '../domain/statuses.dart';
+import '../../offline/presentation/pay_contribution_dialog.dart';
 
 class StokvelScreen extends StatelessWidget {
   const StokvelScreen({required this.initialId, super.key});
@@ -50,8 +51,12 @@ class StokvelDetailsBody extends ConsumerWidget {
             title: const Text('View cycle'), trailing: const Icon(Icons.chevron_right),
             onTap: () => CycleDestination(stokvelId, cycle.id).go(context)),
           for (final action in actions)
-            ListTile(title: Text(switch (action) {
-              StokvelAction.pay => 'Record contribution (Week 11)',
+            ListTile(onTap: action == StokvelAction.pay && cycle != null
+              ? () => showDialog<void>(context: context, builder: (_) =>
+                  PayContributionDialog(stokvelId: stokvelId, cycleId: cycle.id))
+              : null,
+              title: Text(switch (action) {
+              StokvelAction.pay => 'Record contribution',
               StokvelAction.uploadProof => 'Upload proof (Week 11)',
               StokvelAction.confirmContribution => 'Confirm contributions (Week 11)',
               StokvelAction.closeCycle => 'Close cycle (Week 11)',

@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/auth/token_claims.dart';
@@ -8,13 +7,7 @@ import '../../../core/network/failure.dart';
 import '../../../core/network/failure_mapper.dart';
 import '../../../core/network/session.dart';
 import 'rondi_database.dart';
-
-enum PaymentOutcome { paid, pending, refused, waiting, expired }
-final class PaymentResult {
-  const PaymentResult(this.outcome, {this.message});
-  final PaymentOutcome outcome;
-  final String? message;
-}
+import '../domain/payment_outcome.dart';
 
 /// Maximum retry age = six days, below the API's seven-day key retention.
 const maxPaymentAge = Duration(days: 6);
