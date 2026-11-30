@@ -48,7 +48,7 @@ void main() {
     await outbox.queue(stokvelId: stokvel, cycleId: cycle, amountCents: 10000);
     await expectLater(
       outbox.queue(stokvelId: stokvel, cycleId: cycle, amountCents: 25000),
-      throwsA(isA<ConflictFailure>()),
+      throwsA(isA<RuleFailure>()),
     );
     expect(await outbox.pendingCount(), 1);
   });
