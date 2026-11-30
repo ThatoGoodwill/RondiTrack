@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/money/cents.dart';
-import '../data/contribution_outbox.dart';
+import '../../home/presentation/providers.dart';
+import 'providers.dart';
 
 /// A pending contribution is never described as paid before API confirmation.
 Future<void> showPayDialog(BuildContext context, WidgetRef ref, {
@@ -42,6 +43,8 @@ Future<void> showPayDialog(BuildContext context, WidgetRef ref, {
               await outbox.queue(stokvelId: stokvelId, cycleId: cycleId,
                 amountCents: parsed.cents.value);
               await outbox.sendPending();
+              ref.invalidate(memberHomeProvider);
+              ref.invalidate(stokvelDetailsProvider(stokvelId));
               if (dialogContext.mounted) {
                 Navigator.pop(dialogContext);
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(

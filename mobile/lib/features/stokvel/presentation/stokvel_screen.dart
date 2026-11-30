@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/money/cents.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../contributions/presentation/pay_dialog.dart';
-import '../../contributions/data/contribution_outbox.dart';
+import '../../contributions/presentation/providers.dart';
 import 'stokvel_list_screen.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/widgets/failure_message.dart';

@@ -1,10 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/data/app_database.dart';
-import '../../../core/data/database_provider.dart';
-import '../../../core/network/client.dart';
 import '../../../core/network/failure.dart';
 import '../../../core/network/failure_mapper.dart';
 
@@ -91,6 +88,3 @@ class ContributionOutbox {
       ..where((row) => row.key.equals(key))).go();
   }
 }
-
-final contributionOutboxProvider = Provider<ContributionOutbox>((ref) =>
-  ContributionOutbox(ref.watch(appDatabaseProvider), ref.watch(dioProvider)));
