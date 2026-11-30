@@ -8,11 +8,11 @@ void main() {
   });
   test('refuses a prod app started with dev configuration', () {
     expect(() => AppConfig.fromDefines(flavor: 'dev',
-      apiBaseUrl: 'http://10.0.2.2:8085', nativeFlavor: 'prod'), throwsStateError);
+      apiBaseUrl: 'http://10.0.2.2:8085', nativeFlavor: 'prod', refreshCookieName: 'refresh_token'), throwsStateError);
   });
   test('accepts matching native and Dart flavors', () {
     final dev = AppConfig.fromDefines(flavor: 'dev',
-      apiBaseUrl: 'http://10.0.2.2:8085', nativeFlavor: 'dev');
+      apiBaseUrl: 'http://10.0.2.2:8085', nativeFlavor: 'dev', refreshCookieName: 'refresh_token');
     expect(dev.flavor, 'dev');
   });
 }

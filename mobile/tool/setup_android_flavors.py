@@ -56,3 +56,9 @@ dev_xml.mkdir(parents=True, exist_ok=True)
   </domain-config>
 </network-security-config>
 """, encoding="utf-8")
+
+# The OS must not back up encrypted refresh token storage without its key.
+if manifest.exists():
+    content = manifest.read_text(encoding="utf-8")
+    content = content.replace("<application", '<application android:allowBackup="false"', 1)
+    manifest.write_text(content, encoding="utf-8")
