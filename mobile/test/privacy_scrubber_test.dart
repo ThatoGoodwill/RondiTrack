@@ -25,6 +25,7 @@ void main() {
   test('analytics accepts only event names and member/stokvel IDs', () {
     final analytics = RecordingAnalytics();
     analytics.capture('view_stokvel', stokvelId: 'id-1', memberId: 'id-2');
+    // ignore: cascade_invocations
     analytics.capture('balance_R500', stokvelId: 'id-1', memberId: 'id-2');
     expect(analytics.events.length, 1);
     expect(analytics.events.single.keys,

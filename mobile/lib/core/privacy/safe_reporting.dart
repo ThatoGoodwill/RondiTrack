@@ -5,10 +5,12 @@ class SafeReport {
   const SafeReport({required this.category, this.correlationId});
   final String category;
   final String? correlationId;
-  Map<String, String> toPayload() => {
-    'category': category,
-    if (correlationId != null) 'correlationId': correlationId!,
-  };
+  Map<String, String> toPayload() {
+    final payload = <String, String>{'category': category};
+    final reference = correlationId;
+    if (reference != null) payload['correlationId'] = reference;
+    return payload;
+  }
 }
 
 SafeReport scrubReport(Map<String, Object?> event) {

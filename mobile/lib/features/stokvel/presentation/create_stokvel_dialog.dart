@@ -34,8 +34,8 @@ Future<void> showCreateStokvelDialog(
             }),
           TextField(controller: maxMembers, keyboardType: TextInputType.number,
             decoration: const InputDecoration(labelText: 'Maximum members (2–50)')),
-          if (error != null) Text(error is Failure
-            ? (error as Failure).message : error.toString()),
+          if (error case final failure?) Text(failure is Failure
+            ? failure.message : failure.toString()),
         ])),
         actions: [
           TextButton(onPressed: busy ? null : () => Navigator.pop(dialog),
