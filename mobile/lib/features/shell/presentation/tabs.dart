@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/auth/auth_state.dart';
-import '../../../core/network/session.dart';
+import '../../../core/auth/session_manager.dart';
 import '../../../core/widgets/failure_message.dart';
 import '../../home/presentation/providers.dart';
 
@@ -34,8 +34,7 @@ class ProfileScreen extends ConsumerWidget {
         ListTile(title: const Text('Sign out'),
           leading: const Icon(Icons.logout),
           onTap: () {
-            ref.read(accessSessionProvider.notifier).clear();
-            ref.read(fakeAuthProvider.notifier).signOut();
+            ref.read(sessionManagerProvider).signOut();
           }),
       ]));
   }
