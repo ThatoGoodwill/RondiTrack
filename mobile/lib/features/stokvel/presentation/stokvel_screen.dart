@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/money/cents.dart';
 import '../../../core/layout/breakpoints.dart';
+import '../../contributions/presentation/pay_dialog.dart';
+import '../../contributions/data/contribution_outbox.dart';
 import 'stokvel_list_screen.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/widgets/failure_message.dart';
@@ -49,9 +51,21 @@ class StokvelDetailsBody extends ConsumerWidget {
           if (cycle != null) ListTile(
             title: const Text('View cycle'), trailing: const Icon(Icons.chevron_right),
             onTap: () => CycleDestination(stokvelId, cycle.id).go(context)),
+          if (cycle != null) ListTile(
+            title: const Text('Try sending pending payments'),
+            leading: const Icon(Icons.sync),
+            onTap: () async {
+              await ref.read(contributionOutboxProvider).sendPending();
+              ref.invalidate(stokvelDetailsProvider(stokvelId));
+            }),
           for (final action in actions)
-            ListTile(title: Text(switch (action) {
-              StokvelAction.pay => 'Record contribution (Week 11)',
+            ListTile(
+              onTap: action == StokvelAction.pay && cycle != null
+                ? () => showPayDialog(context, ref,
+                    stokvelId: stokvelId, cycleId: cycle.id)
+                : null,
+              title: Text(switch (action) {
+              StokvelAction.pay => 'Record contribution',
               StokvelAction.uploadProof => 'Upload proof (Week 11)',
               StokvelAction.confirmContribution => 'Confirm contributions (Week 11)',
               StokvelAction.closeCycle => 'Close cycle (Week 11)',
