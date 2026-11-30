@@ -6,7 +6,14 @@ open PR #16; do not describe a proposed push integration as a delivered feature.
 
 ## Get the dev app running
 
-On Windows in the cloned RondiTrack repository:
+On Windows in the cloned RondiTrack repository, start with the read-only diagnosis:
+
+```powershell
+cd mobile
+powershell -ExecutionPolicy Bypass -File .\\tool\\Preflight-Demo.ps1
+```
+
+Then run:
 
 ```powershell
 cd mobile
