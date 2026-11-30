@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/app_config.dart';
+import '../auth/session_manager.dart';
+import 'failure_mapper.dart';
 import 'session.dart';
 
 /// Base URL is always supplied by the selected build flavour.
@@ -16,21 +18,48 @@ final dioProvider = Provider<Dio>((ref) {
     responseType: ResponseType.json,
   ));
   dio.interceptors.add(InterceptorsWrapper(
-    onRequest: (options, handler) {
-      final token = ref.read(accessSessionProvider)?.token;
-      if (token != null) options.headers['Authorization'] = 'Bearer $token';
-      options.extra['startTime'] = DateTime.now();
-      handler.next(options);
+    onRequest: (options, handler) async {
+      try {
+        final session = await ref.read(sessionManagerProvider).ensureFresh();
+        if (session != null) {
+          options.headers['Authorization'] = 'Bearer ${session.token}';
+        }
+        options.extra['startTime'] = DateTime.now();
+        handler.next(options);
+      } on Object catch (error) {
+        handler.reject(DioException(requestOptions: options,
+          error: mapFailure(error)));
+      }
     },
     onResponse: (response, handler) {
       logSafeRequest(response.requestOptions, response.statusCode,
           response.headers.value('X-Correlation-ID'));
       handler.next(response);
     },
-    onError: (error, handler) {
+    onError: (error, handler) async {
       logSafeRequest(error.requestOptions, error.response?.statusCode,
           error.response?.headers.value('X-Correlation-ID'));
-      handler.next(error);
+      if (error.response?.statusCode != 401 ||
+          error.requestOptions.extra['sessionRetried'] == true) {
+        handler.next(error);
+        return;
+      }
+      final authorization = error.requestOptions.headers['Authorization'];
+      final sentToken = authorization is String &&
+          authorization.startsWith('Bearer ')
+          ? authorization.substring(7) : null;
+      try {
+        final fresh = await ref.read(sessionManagerProvider)
+            .refreshAfter401(sentToken);
+        final options = error.requestOptions;
+        options.headers['Authorization'] = 'Bearer ${fresh.token}';
+        options.extra['sessionRetried'] = true;
+        final response = await dio.fetch<dynamic>(options);
+        handler.resolve(response);
+      } on Object catch (failure) {
+        handler.reject(DioException(requestOptions: error.requestOptions,
+          response: error.response, error: mapFailure(failure)));
+      }
     },
   ));
   ref.onDispose(dio.close);

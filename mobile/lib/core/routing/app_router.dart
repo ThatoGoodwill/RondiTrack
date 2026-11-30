@@ -5,8 +5,7 @@ import '../auth/auth_state.dart';
 import '../config/app_config.dart';
 import '../layout/breakpoints.dart';
 import '../network/failure.dart';
-import '../network/session.dart';
-import '../../features/auth/data/auth_api.dart';
+import '../auth/session_manager.dart';
 import '../../features/auth/presentation/sign_in_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/home/presentation/providers.dart';
@@ -156,15 +155,22 @@ class _PersonaDevScreen extends ConsumerStatefulWidget {
 class _PersonaDevScreenState extends ConsumerState<_PersonaDevScreen> {
   bool busy = false;
   Failure? error;
+  final passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    passwordController.dispose();
+    super.dispose();
+  }
 
   Future<void> switchTo(String person) async {
     if (busy) return;
     setState(() { busy = true; error = null; });
-    const password = String.fromEnvironment('seedPassword');
+    final password = passwordController.text;
     final email = _seedEmail(person);
     if (password.isEmpty || email.isEmpty) {
       setState(() {
-        error = const RuleFailure('Provide seed emails and password with --dart-define.');
+        error = const RuleFailure('Provide the seed email in the flavour and type the password.');
         busy = false;
       });
       return;
@@ -172,10 +178,9 @@ class _PersonaDevScreenState extends ConsumerState<_PersonaDevScreen> {
     try {
       // Clear the last user before any network request, so stale balances
       // cannot be displayed as the newly authenticated identity.
-      ref.read(accessSessionProvider.notifier).clear();
-      final session = await ref.read(authApiProvider).login(email, password);
-      ref.read(accessSessionProvider.notifier).start(session.token, session.expiresAt);
-      ref.read(fakeAuthProvider.notifier).signIn(person);
+      await ref.read(sessionManagerProvider).clearLocal();
+      await ref.read(sessionManagerProvider).signIn(email, password,
+        persona: person);
       if (mounted) context.go('/home');
     } on Object catch (e) {
       if (mounted) setState(() =>
@@ -189,6 +194,8 @@ class _PersonaDevScreenState extends ConsumerState<_PersonaDevScreen> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Dev persona switcher')),
     body: ListView(children: [
+      TextField(controller: passwordController, obscureText: true,
+        decoration: const InputDecoration(labelText: 'Seed password (not saved)')),
       if (error case final failure?) ListTile(
         title: Text(failure.message),
         subtitle: failure.reference == null

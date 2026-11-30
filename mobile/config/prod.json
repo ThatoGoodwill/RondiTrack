@@ -1,1 +1,5 @@
-{"flavor":"prod","apiBaseUrl":"https://api.example.invalid"}
+{
+  "flavor": "prod",
+  "apiBaseUrl": "https://api.example.invalid",
+  "refreshCookieName": "refresh_token"
+}

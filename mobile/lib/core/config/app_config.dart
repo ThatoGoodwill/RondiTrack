@@ -1,17 +1,19 @@
 import 'package:flutter/services.dart' show appFlavor;
 
 class AppConfig {
-  const AppConfig({required this.flavor, required this.apiBaseUrl});
+  const AppConfig({required this.flavor, required this.apiBaseUrl, this.refreshCookieName = ''});
 
   final String flavor;
   final Uri apiBaseUrl;
+  final String refreshCookieName;
 
   static AppConfig fromDefines({
     required String flavor,
     required String apiBaseUrl,
     String? nativeFlavor,
+    String refreshCookieName = '',
   }) {
-    if (flavor.isEmpty || apiBaseUrl.isEmpty) {
+    if (flavor.isEmpty || apiBaseUrl.isEmpty || refreshCookieName.isEmpty) {
       throw StateError('Set --dart-define-from-file=config/<flavor>.json');
     }
     if (nativeFlavor == null || nativeFlavor != flavor) {
@@ -25,12 +27,14 @@ class AppConfig {
     if (flavor != 'dev' && uri.scheme != 'https') {
       throw StateError('Staging and production require HTTPS.');
     }
-    return AppConfig(flavor: flavor, apiBaseUrl: uri);
+    return AppConfig(flavor: flavor, apiBaseUrl: uri,
+      refreshCookieName: refreshCookieName);
   }
 
   static AppConfig load() => fromDefines(
     flavor: const String.fromEnvironment('flavor'),
     apiBaseUrl: const String.fromEnvironment('apiBaseUrl'),
     nativeFlavor: appFlavor,
+    refreshCookieName: const String.fromEnvironment('refreshCookieName'),
   );
 }
