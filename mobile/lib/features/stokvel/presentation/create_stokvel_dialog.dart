@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/money/cents.dart';
 import '../../../core/network/failure.dart';
-import '../../../core/routing/routes.dart';
 import 'create_stokvel_provider.dart';
 
 class CreateStokvelDialog extends ConsumerStatefulWidget {
@@ -44,8 +44,9 @@ class _CreateStokvelDialogState extends ConsumerState<CreateStokvelDialog> {
         name: name.text.trim(), contributionAmount: (money as ValidRands).cents,
         frequency: frequency, maxMembers: count);
       if (!mounted) return;
+      final router = GoRouter.of(context);
       Navigator.of(context).pop();
-      StokvelDestination(id).go(context);
+      router.go('/stokvels/$id');
     } on Object catch (cause) {
       if (mounted) setState(() => error =
         cause is Failure ? cause.message : 'Could not create stokvel.');
