@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:ronditrack_mobile/features/offline/domain/payment_outcome.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ronditrack_mobile/features/offline/data/payment_outbox.dart';

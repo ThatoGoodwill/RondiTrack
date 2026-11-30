@@ -20,6 +20,8 @@ Future<PaymentResult> submitPayment(WidgetRef ref, {
   final result = await outbox.send(payment);
   if (result.outcome == PaymentOutcome.paid) {
     ref.invalidate(memberHomeProvider);
+    // Refresh separate member-scoped providers after confirmation.
+    // ignore: cascade_invocations
     ref.invalidate(stokvelDetailsProvider(stokvelId));
   }
   return result;
