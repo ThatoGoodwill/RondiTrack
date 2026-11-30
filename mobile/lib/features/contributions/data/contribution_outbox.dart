@@ -24,7 +24,7 @@ class ContributionOutbox {
         row.cycleId.equals(cycleId))).getSingleOrNull();
     if (existing != null) {
       if (existing.amountCents != amountCents) {
-        throw const ConflictFailure(); // never silently substitute an earlier amount
+        throw const RuleFailure('There is already an unconfirmed contribution for this cycle. Review or send that payment before changing the amount.');
       }
       return existing.key; // repeated tap reuses the exact same intent
     }
