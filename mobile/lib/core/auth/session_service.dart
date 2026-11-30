@@ -98,7 +98,7 @@ class SessionService {
     final generation = _generation;
     final future = _doRefresh(generation);
     _inflight = future;
-    unawaited(future.then<void>((_) {}, onError: (Object _, StackTrace __) {})
+    unawaited(future.then<void>((_) {}, onError: (Object _, StackTrace _) {})
         .whenComplete(() {
       if (identical(_inflight, future)) _inflight = null;
     }));

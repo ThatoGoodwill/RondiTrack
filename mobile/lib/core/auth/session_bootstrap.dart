@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/app_config.dart';
@@ -15,7 +16,7 @@ class _SessionBootstrapState extends ConsumerState<SessionBootstrap> {
   @override
   void initState() {
     super.initState();
-    Future<void>.microtask(() => ref.read(sessionServiceProvider).restore());
+    unawaited(Future<void>.microtask(() => ref.read(sessionServiceProvider).restore()));
   }
   @override
   Widget build(BuildContext context) {
