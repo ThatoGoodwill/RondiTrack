@@ -5,10 +5,10 @@ void main() {
   test('screens never import data implementations, Dio or Drift, or use Navigator.push', () {
     final screens = Directory('lib/features').listSync(recursive: true)
       .whereType<File>().where((file) => file.path.endsWith('_screen.dart') &&
-        file.path.replaceAll('\\', '/').contains('/presentation/'));
+        file.path.replaceAll(String.fromCharCode(92), '/').contains('/presentation/'));
     for (final file in Directory('lib/features').listSync(recursive: true)
         .whereType<File>().where((f) => f.path.endsWith('.dart'))) {
-      final path = file.path.replaceAll('\\', '/');
+      final path = file.path.replaceAll(String.fromCharCode(92), '/');
       if (path.contains('/presentation/') || path.contains('/domain/')) {
         final source = file.readAsStringSync();
         expect(source.contains('package:dio/'), isFalse, reason: path);
