@@ -27,7 +27,7 @@ class ContributionPagingRepository {
           if (memberId != null && memberId.isNotEmpty) 'member': memberId,
           if (fromUtc != null) 'from': fromUtc.toIso8601String(),
           if (toUtc != null) 'to': toUtc.toIso8601String(),
-          if (pageToken != null) 'pageToken': pageToken,
+          'pageToken': ?pageToken,
         },
       );
       final wire = ContributionPageWire.fromJson(
