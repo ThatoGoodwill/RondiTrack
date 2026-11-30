@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/auth/auth_state.dart';
 import '../../../core/auth/session_service.dart';
 import '../../../core/widgets/failure_message.dart';
+import '../../contributions/presentation/providers.dart';
 import '../../home/presentation/providers.dart';
 
 class ActivityScreen extends ConsumerWidget {
@@ -33,7 +34,28 @@ class ProfileScreen extends ConsumerWidget {
           subtitle: Text(persona ?? 'Signed out')),
         ListTile(title: const Text('Sign out'),
           leading: const Icon(Icons.logout),
-          onTap: () => ref.read(sessionServiceProvider).signOut()),
+          onTap: () async {
+            final pending = await ref.read(contributionOutboxProvider)
+              .pendingCount();
+            if (!context.mounted) return;
+            if (pending > 0) {
+              final confirmed = await showDialog<bool>(
+                context: context, builder: (dialog) => AlertDialog(
+                  title: const Text('Pending payment'),
+                  content: Text('$pending payment(s) have not been confirmed. '
+                    'Signing out will discard them.'),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.pop(dialog, false),
+                      child: const Text('Keep working')),
+                    FilledButton(onPressed: () => Navigator.pop(dialog, true),
+                      child: const Text('Discard and sign out')),
+                  ],
+                ),
+              );
+              if (confirmed != true) return;
+            }
+            await ref.read(sessionServiceProvider).signOut();
+          }),
       ]));
   }
 }

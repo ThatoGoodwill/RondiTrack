@@ -61,10 +61,16 @@ class SessionService {
       {String persona = 'authenticated'}) async {
     // A different member must not inherit existing session data.
     await clearLocal();
+    final generation = _generation;
     try {
       final response = await raw.post<dynamic>('/api/v1/auth/login',
         data: {'email': email, 'password': password});
+      if (_generation != generation) throw const UnauthorisedFailure();
       final session = await _tokenResponse(response);
+      if (_generation != generation) {
+        await store.clear();
+        throw const UnauthorisedFailure();
+      }
       access.start(session.token, session.expiresAt);
       identity.signIn(persona);
       phase.change(const AuthSignedIn());
@@ -115,7 +121,10 @@ class SessionService {
         }));
       if (_generation != generation) return null;
       final session = await _tokenResponse(response);
-      if (_generation != generation) return null;
+      if (_generation != generation) {
+        await store.clear();
+        return null;
+      }
       access.start(session.token, session.expiresAt);
       identity.signIn('authenticated');
       phase.change(const AuthSignedIn());

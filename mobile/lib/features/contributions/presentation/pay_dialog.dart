@@ -44,6 +44,7 @@ Future<void> showPayDialog(BuildContext context, WidgetRef ref, {
                 amountCents: parsed.cents.value);
               await outbox.sendPending();
               ref.invalidate(memberHomeProvider);
+              // ignore: cascade_invocations
               ref.invalidate(stokvelDetailsProvider(stokvelId));
               if (dialogContext.mounted) {
                 Navigator.pop(dialogContext);
