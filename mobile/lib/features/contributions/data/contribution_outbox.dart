@@ -82,8 +82,9 @@ class ContributionOutbox {
           break; // uncertain server outcome: retry later with SAME key
         }
         if (failure is UnauthorisedFailure) break;
-        // Definite refusal (403, 404, 409, 422, invalid request).
-        await _remove(row.key);
+        // Preserve the unconfirmed intent for human review. Never silently
+        // discard a financial record simply because the API rejected it.
+        throw failure;
       }
     }
   }
