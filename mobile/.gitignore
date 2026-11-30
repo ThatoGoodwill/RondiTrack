@@ -1,11 +1,18 @@
-# Generated source is recreated in CI before analysis.
-*.g.dart
-*.freezed.dart
+# Generated sources and build outputs
 .dart_tool/
-.flutter-plugins*
-.packages
+.flutter-plugins
+.flutter-plugins-dependencies
 build/
-.coverage
-.idea/
+**/*.freezed.dart
+**/*.g.dart
 android/.gradle/
 ios/Pods/
+# Private app / signing / service credentials — never commit
+android/key.properties
+android/app/*.jks
+android/app/*.keystore
+config/firebase.*.json
+!config/firebase.example.json
+*service-account*.json
+*.p12
+*.mobileprovision

@@ -5,6 +5,9 @@ tag="${1:-}"
 if [[ ! "$tag" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
   echo "Release tag must be vMAJOR.MINOR.PATCH" >&2; exit 2
 fi
+if grep -q '\\.invalid' config/staging.json; then
+  echo "Configure a reachable HTTPS staging API before release" >&2; exit 8
+fi
 if [[ ! -f android/key.properties || ! -f android/app/upload-keystore.jks ]]; then
   echo "Refusing unsigned/debug-signed release: upload key not configured" >&2
   exit 3
