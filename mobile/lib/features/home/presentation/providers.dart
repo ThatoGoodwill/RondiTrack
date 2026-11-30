@@ -8,7 +8,6 @@ import '../../offline/data/cached_home_repository.dart';
 import '../../offline/data/rondi_database.dart';
 import '../../offline/presentation/cache_providers.dart';
 import '../../../core/auth/token_claims.dart';
-import '../../../core/network/session.dart';
 import '../domain/home_repository.dart';
 import '../domain/models.dart';
 import '../../activity/data/api_activity_repository.dart';
