@@ -8,6 +8,8 @@ import '../network/failure_mapper.dart';
 import '../network/session.dart';
 import 'auth_state.dart';
 import 'refresh_store.dart';
+import '../data/app_database.dart';
+import '../data/database_provider.dart';
 
 sealed class AuthPhase {
   const AuthPhase();
@@ -28,7 +30,7 @@ final authPhaseProvider = NotifierProvider<AuthPhaseController, AuthPhase>(
 
 class SessionService {
   SessionService(this.raw, this.store, this.config, this.access,
-      this.identity, this.phase);
+      this.identity, this.phase, this.db);
 
   /// No session interceptor on this client: refresh cannot wait on itself.
   final Dio raw;
@@ -37,6 +39,7 @@ class SessionService {
   final AccessSessionController access;
   final FakeAuth identity;
   final AuthPhaseController phase;
+  final AppDatabase db;
   Future<AccessSession?>? _inflight;
   int _generation = 0;
 
@@ -153,6 +156,7 @@ class SessionService {
     identity.signOut();
     phase.change(const AuthSignedOut());
     await store.clear();
+    await db.wipeMemberData();
   }
 
   Future<void> signOut() async {
@@ -186,5 +190,6 @@ final sessionServiceProvider = Provider<SessionService>((ref) {
     ref.read(accessSessionProvider.notifier),
     ref.read(fakeAuthProvider.notifier),
     ref.read(authPhaseProvider.notifier),
+    ref.watch(appDatabaseProvider),
   );
 });

@@ -12,6 +12,14 @@ class HomeSnapshots extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+class DetailSnapshots extends Table {
+  TextColumn get stokvelId => text()();
+  TextColumn get payload => text()();
+  DateTimeColumn get fetchedAt => dateTime()();
+  @override
+  Set<Column> get primaryKey => {stokvelId};
+}
+
 class PendingContributions extends Table {
   TextColumn get key => text()();
   TextColumn get stokvelId => text()();
@@ -24,7 +32,7 @@ class PendingContributions extends Table {
 }
 
 /// Only financial summaries and pending payments; never proof files or bank data.
-@DriftDatabase(tables: [HomeSnapshots, PendingContributions])
+@DriftDatabase(tables: [HomeSnapshots, DetailSnapshots, PendingContributions])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? driftDatabase(name: 'ronditrack'));
@@ -35,5 +43,6 @@ class AppDatabase extends _$AppDatabase {
   Future<void> wipeMemberData() async {
     await delete(pendingContributions).go();
     await delete(homeSnapshots).go();
+    await delete(detailSnapshots).go();
   }
 }

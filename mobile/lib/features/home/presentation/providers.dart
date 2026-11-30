@@ -4,13 +4,17 @@ import '../../../core/network/client.dart';
 import '../../../core/network/session.dart';
 import '../../../core/network/failure.dart';
 import '../data/api_home_repository.dart';
+import '../../../core/data/database_provider.dart';
+import '../../../core/data/cache_health.dart';
 import '../domain/home_repository.dart';
 import '../domain/models.dart';
 import '../../activity/data/api_activity_repository.dart';
 
 /// One constructor swap: Week 10 tests can override this with FakeHomeRepository.
 final homeRepositoryProvider = Provider<HomeRepository>(
-  (ref) => ApiHomeRepository(ref.watch(dioProvider)),
+  (ref) => ApiHomeRepository(ref.watch(dioProvider),
+    db: ref.watch(appDatabaseProvider),
+    cacheHealth: ref.read(cacheHealthProvider.notifier)),
 );
 
 /// Retained to avoid breaking Week 10 test setup. Real auth is in memory.
