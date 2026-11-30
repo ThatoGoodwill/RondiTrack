@@ -6,6 +6,7 @@ import '../../../core/layout/breakpoints.dart';
 import '../../contributions/presentation/pay_dialog.dart';
 import '../../contributions/presentation/providers.dart';
 import 'stokvel_list_screen.dart';
+import 'create_cycle_dialog.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/widgets/failure_message.dart';
 import '../../home/presentation/providers.dart';
@@ -45,6 +46,11 @@ class StokvelDetailsBody extends ConsumerWidget {
         return ListView(children: [
           ListTile(title: Text(entry.name),
             subtitle: Text('${entry.membership.role.label} · ${cycle?.status.label ?? 'No cycle'}')),
+          if (entry.membership.role == StokvelRole.treasurer ||
+              entry.membership.role == StokvelRole.admin)
+            ListTile(title: const Text('Open a new cycle'),
+              leading: const Icon(Icons.add_circle_outline),
+              onTap: () => showCreateCycleDialog(context, ref, stokvelId)),
           ListTile(title: const Text('Paid this cycle'), subtitle: Text(cycle?.paidCents.formatZa() ?? '—')),
           ListTile(title: const Text('Still owed'), subtitle: Text(cycle?.owedCents.formatZa() ?? '—')),
           ListTile(title: const Text('All contributions'),
