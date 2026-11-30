@@ -5,13 +5,22 @@ import '../../../core/widgets/failure_message.dart';
 import '../../../core/routing/routes.dart';
 import '../domain/models.dart';
 import 'providers.dart';
+import '../../offline/presentation/cache_providers.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
   @override Widget build(BuildContext context, WidgetRef ref) {
     final home = ref.watch(memberHomeProvider);
+    final staleError = ref.watch(homeSyncFailureProvider);
+    final cachedAge = ref.watch(cachedHomeAgeProvider).value;
     return Scaffold(appBar: AppBar(title: const Text('RondiTrack')),
-      body: home.when(
+      body: Column(children: [
+        if (staleError != null && cachedAge != null)
+          MaterialBanner(content: Text(
+            'Could not refresh. Cached data is ${cachedAge.inMinutes} minutes old.'),
+            actions: [TextButton(onPressed: () =>
+              ref.invalidate(memberHomeProvider), child: const Text('Try again'))]),
+        Expanded(child: home.when(
         loading: () => const Center(child: CircularProgressIndicator(key: Key('home-loading'))),
         error: (e, _) => FailureMessage(error: e,
           retry: () => ref.invalidate(memberHomeProvider)),
@@ -20,7 +29,8 @@ class HomeScreen extends ConsumerWidget {
             child: Text('You do not belong to any stokvels yet. Ask for an invite.')))
           : RefreshIndicator(onRefresh: () => ref.refresh(memberHomeProvider.future).then<void>((_) {}),
             child: ListView.builder(key: const Key('home-list'), itemCount: entries.length,
-              itemBuilder: (context, i) => _card(context, entries[i])))));
+              itemBuilder: (context, i) => _card(context, entries[i])))),
+      ]));
   }
   Widget _card(BuildContext context, HomeEntry entry) {
     final cycle = entry.currentCycle;
