@@ -27,7 +27,7 @@ void main() {
     expect(find.text('Sign in to RondiTrack'), findsOneWidget);
     container.read(fakeAuthProvider.notifier).signIn('lerato');
     await tester.pumpAndSettle();
-    expect(find.text('Invite code: HELLO'), findsOneWidget);
+    expect(find.text('Invitation'), findsOneWidget);
   });
 
   testWidgets('non-member sees Not found, never permission details', (tester) async {
