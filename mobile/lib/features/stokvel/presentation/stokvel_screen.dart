@@ -12,6 +12,7 @@ import '../domain/statuses.dart';
 import '../../offline/presentation/pay_contribution_dialog.dart';
 import '../../offline/presentation/payment_providers.dart';
 import '../../offline/domain/payment_outcome.dart';
+import 'create_cycle_dialog.dart';
 
 class StokvelScreen extends StatelessWidget {
   const StokvelScreen({required this.initialId, super.key});
@@ -47,6 +48,12 @@ class StokvelDetailsBody extends ConsumerWidget {
         return ListView(children: [
           ListTile(title: Text(entry.name),
             subtitle: Text('${entry.membership.role.label} · ${cycle?.status.label ?? 'No cycle'}')),
+          if (cycle == null && (entry.membership.role == StokvelRole.admin ||
+              entry.membership.role == StokvelRole.treasurer))
+            ListTile(title: const Text('Open contribution cycle'),
+              trailing: const Icon(Icons.add_circle_outline),
+              onTap: () => showDialog<void>(context: context,
+                builder: (_) => CreateCycleDialog(stokvelId: stokvelId))),
           ListTile(title: const Text('Paid this cycle'), subtitle: Text(cycle?.paidCents.formatZa() ?? '—')),
           ListTile(title: const Text('Still owed'), subtitle: Text(cycle?.owedCents.formatZa() ?? '—')),
           if (pending > 0) ListTile(
