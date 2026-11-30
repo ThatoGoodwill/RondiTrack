@@ -34,19 +34,25 @@ Compose and development secrets; do not paste passwords into GitHub or a commit.
    only; the rotating refresh token comes from the API Set-Cookie header.
 2. Open Home. Roles are read from **each stokvel membership**, never a global
    role in the token. View Paid, Owed and Arrears from API responses.
-3. Open a stokvel, enter the contributions list and filter by South African
-   date. Explain the half-open UTC interval for a South African day.
-4. Record a small test contribution. Explain that the app creates one UUID
+3. IMPORTANT: the existing API demo seed was created with cycles ending **31
+   October 2026**. On 30 November, the automatic cycle-close job may have
+   closed them. Sign in as Lerato (Treasurer of **Umoja Grocery Club**),
+   select **Open a new cycle**, provide a new label and future end date, and
+   confirm the new cycle appears. If the old database has other open cycles,
+   close them through the authorised API workflow before creating a second.
+4. Open that stokvel, enter the contributions list and filter by South
+   African date. Explain the half-open UTC interval for a South African day.
+5. Record a small test contribution. Explain that the app creates one UUID
    idempotency key when the intent is queued and reuses it on every retry.
    Do **not** call it paid until the server returns success.
-5. Turn the emulator network off, inspect cached Home and the pending payment.
+6. Turn the emulator network off, inspect cached Home and the pending payment.
    Turn the network back on and tap **Try sending pending payments**.
-6. Go to Profile and sign out. Explain that access, stored refresh cookie,
+7. Go to Profile and sign out. Explain that access, stored refresh cookie,
    cached home data and queued payments must all be wiped before another
    family member signs in. If a payment is pending, verify its result first.
-7. Demonstrate an invalid invitation link. Its 404 must not reveal another
+8. Demonstrate an invalid invitation link. Its 404 must not reveal another
    stokvel's data.
-8. Show tests: `flutter test`, `dart analyze --fatal-infos`, and the GitHub
+9. Show tests: `flutter test`, `dart analyze --fatal-infos`, and the GitHub
    Actions logs. Do not claim checks green until they actually pass.
 
 ## How to explain the architecture
