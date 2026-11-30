@@ -40,17 +40,21 @@ Future<void> showPayDialog(BuildContext context, WidgetRef ref, {
             setState(() => submitting = true);
             try {
               final outbox = ref.read(contributionOutboxProvider);
-              await outbox.queue(stokvelId: stokvelId, cycleId: cycleId,
+              final key = await outbox.queue(
+                stokvelId: stokvelId, cycleId: cycleId,
                 amountCents: parsed.cents.value);
               await outbox.sendPending();
+              final stillPending = await outbox.isPending(key);
               ref.invalidate(memberHomeProvider);
               // Each Riverpod provider is invalidated independently after payment.
               // ignore: cascade_invocations
               ref.invalidate(stokvelDetailsProvider(stokvelId));
-              if (dialogContext.mounted) {
+              if (dialogContext.mounted && context.mounted) {
                 Navigator.pop(dialogContext);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                  content: Text('Payment submitted or pending. Refresh to confirm.')));
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text(stillPending
+                    ? 'Contribution saved locally, NOT yet recorded. Retry when online.'
+                    : 'Contribution recorded successfully by the API.')));
               }
             } on Object catch (caught) {
               setState(() => error = caught.toString());
