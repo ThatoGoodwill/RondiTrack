@@ -5,7 +5,7 @@ void main() {
   test('screens never import data implementations, Dio or Drift, or use Navigator.push', () {
     final screens = Directory('lib/features').listSync(recursive: true)
       .whereType<File>().where((file) => file.path.endsWith('_screen.dart') &&
-        file.path.replaceAll('\\', '/').contains('/presentation/'));
+        file.path.replaceAll(r'\', '/').contains('/presentation/'));
     for (final file in Directory('lib/features').listSync(recursive: true)
         .whereType<File>().where((f) => f.path.endsWith('.dart'))) {
       final path = file.path.replaceAll('\\', '/');

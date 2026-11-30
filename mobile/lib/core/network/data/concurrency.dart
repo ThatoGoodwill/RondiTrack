@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 
 /// An ETag is opaque. Retain the quotes and value exactly as the API sent it.
-extension type const ETag(String value) {}
+extension type const ETag(String value);
 
 ETag? etagFromResponse(Response<dynamic> response) {
   final raw = response.headers.value('etag');
