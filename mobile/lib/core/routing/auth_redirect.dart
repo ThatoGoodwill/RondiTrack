@@ -17,7 +17,8 @@ String? authRedirect({
   final signedIn = persona != null;
   final path = Uri.tryParse(location)?.path;
   final signingIn = path == '/sign-in';
-  if (!signedIn && !signingIn) {
+  final registering = path == '/register';
+  if (!signedIn && !signingIn && !registering) {
     final from = Uri.encodeComponent(safeInternalAddress(location) ?? '/home');
     return '/sign-in?from=$from';
   }

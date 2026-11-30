@@ -30,7 +30,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         firstName: first.text.trim(), lastName: last.text.trim(),
         email: email.text.trim(), dateOfBirth: birth.text.trim(),
         password: password.text);
-      if (mounted) context.go('/sign-in');
+      if (mounted) {
+        final from = GoRouterState.of(context).uri.queryParameters['from'];
+        context.go(from == null ? '/sign-in' : '/sign-in?from=${Uri.encodeComponent(from)}');
+      }
     } on Object catch (error) {
       if (mounted) setState(() => failure = error is Failure
         ? error : const UnexpectedFailure());

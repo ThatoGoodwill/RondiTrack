@@ -67,7 +67,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           FilledButton(key: const Key('login-submit'),
             onPressed: _busy ? null : _submit,
             child: _busy ? const Text('Signing in...') : const Text('Sign in')),
-          TextButton(onPressed: () => context.go('/register'),
+          TextButton(onPressed: () {
+            final from = GoRouterState.of(context).uri.queryParameters['from'];
+            context.go(from == null ? '/register' : '/register?from=${Uri.encodeComponent(from)}');
+          },
             child: const Text('Create an account')),
         ],
       ),
