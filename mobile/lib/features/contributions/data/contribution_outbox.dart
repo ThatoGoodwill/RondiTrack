@@ -45,6 +45,10 @@ class ContributionOutbox {
   Future<int> pendingCount() async =>
       (await db.select(db.pendingContributions).get()).length;
 
+  Future<bool> isPending(String key) async =>
+      (await (db.select(db.pendingContributions)
+        ..where((row) => row.key.equals(key))).getSingleOrNull()) != null;
+
   Future<void> sendPending() async {
     final rows = await (db.select(db.pendingContributions)
       ..orderBy([(row) => OrderingTerm.asc(row.createdAt)])).get();
