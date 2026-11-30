@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -16,14 +17,25 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final birth = TextEditingController();
   final password = TextEditingController();
   bool busy = false;
+  bool rateBlocked = false;
+  Timer? rateTimer;
+  String? fieldError(String name) {
+    final error = failure;
+    if (error is ValidationFailure) {
+      final messages = error.fields[name];
+      return messages == null ? null : messages.join(', ');
+    }
+    return null;
+  }
   Failure? failure;
   @override
   void dispose() {
+    rateTimer?.cancel();
     first.dispose(); last.dispose(); email.dispose(); birth.dispose();
     password.dispose(); super.dispose();
   }
   Future<void> register() async {
-    if (busy) return;
+    if (busy || rateBlocked) return;
     setState(() { busy = true; failure = null; });
     try {
       await ref.read(sessionServiceProvider).register(
@@ -35,8 +47,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         context.go(from == null ? '/sign-in' : '/sign-in?from=${Uri.encodeComponent(from)}');
       }
     } on Object catch (error) {
-      if (mounted) setState(() => failure = error is Failure
-        ? error : const UnexpectedFailure());
+      if (mounted) {
+        final mapped = error is Failure ? error : const UnexpectedFailure();
+        setState(() => failure = mapped);
+        if (mapped is RateLimitedFailure && mapped.waitSeconds != null) {
+          setState(() => rateBlocked = true);
+          rateTimer?.cancel();
+          rateTimer = Timer(Duration(seconds: mapped.waitSeconds!), () {
+            if (mounted) setState(() => rateBlocked = false);
+          });
+        }
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -48,22 +69,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       const BoxConstraints(maxWidth: 420),
       child: ListView(padding: const EdgeInsets.all(16), children: [
         TextField(controller: first, decoration:
-          const InputDecoration(labelText: 'First name')),
+          InputDecoration(labelText: 'First name', errorText: fieldError('firstName'))),
         TextField(controller: last, decoration:
-          const InputDecoration(labelText: 'Last name')),
+          InputDecoration(labelText: 'Last name', errorText: fieldError('lastName'))),
         TextField(controller: email, keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(labelText: 'Email')),
+          decoration: InputDecoration(labelText: 'Email', errorText: fieldError('email'))),
         TextField(controller: birth,
-          decoration: const InputDecoration(labelText: 'Date of birth (YYYY-MM-DD)')),
+          decoration: InputDecoration(labelText: 'Date of birth (YYYY-MM-DD)', errorText: fieldError('dateOfBirth'))),
         TextField(controller: password, obscureText: true,
-          decoration: const InputDecoration(labelText: 'Password (12+ characters)')),
+          decoration: InputDecoration(labelText: 'Password (12+ characters)', errorText: fieldError('password'))),
         if (failure case final message?) ...[
           Text(message.message),
           if (message is ValidationFailure)
             for (final field in message.fields.entries)
               Text('${field.key}: ${field.value.join(', ')}'),
         ],
-        FilledButton(onPressed: busy ? null : register,
+        FilledButton(onPressed: busy || rateBlocked ? null : register,
           child: Text(busy ? 'Creating account...' : 'Register')),
       ]))),
   );

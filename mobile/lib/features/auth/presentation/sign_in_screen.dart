@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/failure.dart';
@@ -15,24 +16,36 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _busy = false;
+  bool _rateBlocked = false;
+  Timer? _rateTimer;
   Failure? _error;
 
   @override
   void dispose() {
+    _rateTimer?.cancel();
     _email.dispose();
     _password.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
-    if (_busy) return;
+    if (_busy || _rateBlocked) return;
     setState(() { _busy = true; _error = null; });
     try {
       await signInWithApi(ref, _email.text.trim(), _password.text,
         persona: 'authenticated');
     } on Object catch (error) {
-      if (mounted) setState(() => _error = error is Failure
-          ? error : const UnexpectedFailure());
+      if (mounted) {
+        final failure = error is Failure ? error : const UnexpectedFailure();
+        setState(() => _error = failure);
+        if (failure is RateLimitedFailure && failure.waitSeconds != null) {
+          setState(() => _rateBlocked = true);
+          _rateTimer?.cancel();
+          _rateTimer = Timer(Duration(seconds: failure.waitSeconds!), () {
+            if (mounted) setState(() => _rateBlocked = false);
+          });
+        }
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -65,7 +78,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           ],
           const SizedBox(height: 12),
           FilledButton(key: const Key('login-submit'),
-            onPressed: _busy ? null : _submit,
+            onPressed: _busy || _rateBlocked ? null : _submit,
             child: _busy ? const Text('Signing in...') : const Text('Sign in')),
           TextButton(onPressed: () {
             final from = GoRouterState.of(context).uri.queryParameters['from'];

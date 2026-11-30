@@ -76,7 +76,11 @@ class SessionService {
       phase.change(const AuthSignedIn());
       return session;
     } on Object catch (error) {
-      throw mapFailure(error);
+      final failure = mapFailure(error);
+      if (failure is UnauthorisedFailure) {
+        throw const RuleFailure('Email or password is incorrect.');
+      }
+      throw failure;
     }
   }
 
@@ -94,7 +98,11 @@ class SessionService {
       });
       // API returns 201 UserResponse, not a session. Sign in separately.
     } on Object catch (error) {
-      throw mapFailure(error);
+      final failure = mapFailure(error);
+      if (failure is ConflictFailure) {
+        throw const RuleFailure('That email address is already registered.');
+      }
+      throw failure;
     }
   }
 
