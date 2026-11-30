@@ -16,6 +16,7 @@ import '../../features/payouts/presentation/providers.dart';
 import '../../features/payouts/presentation/payout_screen.dart';
 import '../../features/shell/presentation/tabs.dart';
 import '../../features/invites/presentation/invite_screen.dart';
+import '../../features/offline/presentation/contributions_screen.dart';
 import 'auth_redirect.dart';
 
 class _AuthNotifier extends ChangeNotifier {
@@ -61,6 +62,8 @@ final appRouterProvider = Provider.family<GoRouter, AppConfig>((ref, config) {
                 GoRoute(path: ':id',
                   builder: (_, state) => StokvelScreen(
                     initialId: state.pathParameters['id']!), routes: [
+                    GoRoute(path: 'contributions', builder: (_, state) =>
+                      ContributionsScreen(stokvelId: state.pathParameters['id']!)),
                     GoRoute(path: 'cycles/:cycleId',
                       builder: (_, state) => CycleScreen(
                         stokvelId: state.pathParameters['id']!,

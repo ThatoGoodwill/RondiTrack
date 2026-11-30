@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/auth/auth_state.dart';
 import '../../../core/auth/session_manager.dart';
 import '../../../core/widgets/failure_message.dart';
+import '../../offline/data/payment_outbox.dart';
 import '../../home/presentation/providers.dart';
 
 class ActivityScreen extends ConsumerWidget {
@@ -34,6 +35,23 @@ class ProfileScreen extends ConsumerWidget {
         ListTile(title: const Text('Sign out'),
           leading: const Icon(Icons.logout),
           onTap: () async {
+            final owner = ref.read(currentUserIdProvider);
+            final pending = owner == null ? <Object>[] :
+                await ref.read(paymentOutboxProvider).db.pendingFor(owner);
+            if (pending.isNotEmpty && context.mounted) {
+              final confirmed = await showDialog<bool>(context: context,
+                builder: (dialogContext) => AlertDialog(
+                  title: const Text('Pending contribution'),
+                  content: const Text('A contribution has not reached the server. '
+                    'Signing out removes it from this phone. Continue?'),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.pop(dialogContext, false),
+                      child: const Text('Keep signed in')),
+                    FilledButton(onPressed: () => Navigator.pop(dialogContext, true),
+                      child: const Text('Sign out')),
+                  ]));
+              if (confirmed != true) return;
+            }
             await ref.read(sessionManagerProvider).signOut();
           }),
       ]));

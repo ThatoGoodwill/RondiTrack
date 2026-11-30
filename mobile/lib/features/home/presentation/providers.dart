@@ -4,13 +4,25 @@ import '../../../core/network/client.dart';
 import '../../../core/network/session.dart';
 import '../../../core/network/failure.dart';
 import '../data/api_home_repository.dart';
+import '../../offline/data/cached_home_repository.dart';
+import '../../offline/data/rondi_database.dart';
+import '../../offline/presentation/cache_providers.dart';
+import '../../../core/auth/token_claims.dart';
 import '../domain/home_repository.dart';
 import '../domain/models.dart';
 import '../../activity/data/api_activity_repository.dart';
 
 /// One constructor swap: Week 10 tests can override this with FakeHomeRepository.
 final homeRepositoryProvider = Provider<HomeRepository>(
-  (ref) => ApiHomeRepository(ref.watch(dioProvider)),
+  (ref) => CachedHomeRepository(
+    ApiHomeRepository(ref.watch(dioProvider)),
+    ref.watch(dioProvider), ref.watch(rondiDatabaseProvider),
+    () {
+      final token = ref.read(accessSessionProvider)?.token;
+      return token == null ? null : userIdFromAccessToken(token);
+    },
+    (error) => ref.read(homeSyncFailureProvider.notifier).set(error),
+  ),
 );
 
 /// Retained to avoid breaking Week 10 test setup. Real auth is in memory.
