@@ -40,8 +40,9 @@ Future<List<PaymentResult>> retryPendingPayments(WidgetRef ref,
   final owner = ref.read(currentUserIdProvider);
   if (owner == null) return const <PaymentResult>[];
   final outcome = await ref.read(paymentOutboxProvider).retryPending(owner);
-  ref.invalidate(pendingPaymentCountProvider(stokvelId));
-  ref.invalidate(stokvelDetailsProvider(stokvelId));
-  ref.invalidate(memberHomeProvider);
+  ref
+    ..invalidate(pendingPaymentCountProvider(stokvelId))
+    ..invalidate(stokvelDetailsProvider(stokvelId))
+    ..invalidate(memberHomeProvider);
   return outcome;
 }
