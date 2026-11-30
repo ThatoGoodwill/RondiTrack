@@ -12,7 +12,7 @@ Future<void> showCreateCycleDialog(
   final amount = TextEditingController();
   final endsOn = TextEditingController();
   final today = DateTime.now().toUtc().add(const Duration(hours: 2));
-  final defaultEnd = DateTime.utc(today.year, today.month + 1, 1)
+  final defaultEnd = DateTime.utc(today.year, today.month + 2, 1)
     .subtract(const Duration(days: 1));
   label.text = '${today.year}-${today.month.toString().padLeft(2, '0')}';
   endsOn.text = '${defaultEnd.year}-${defaultEnd.month.toString().padLeft(2, '0')}'
