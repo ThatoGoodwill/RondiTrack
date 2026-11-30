@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/dates/sa_days.dart';
 import '../../../core/money/cents.dart';
 import '../../../core/network/failure.dart';
-import '../data/contribution_repository.dart';
+import 'providers.dart';
 import '../domain/contribution_page.dart';
 import '../../home/domain/models.dart';
 

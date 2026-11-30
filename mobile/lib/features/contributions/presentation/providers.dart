@@ -5,3 +5,9 @@ import '../data/contribution_outbox.dart';
 
 final contributionOutboxProvider = Provider<ContributionOutbox>((ref) =>
   ContributionOutbox(ref.watch(appDatabaseProvider), ref.watch(dioProvider)));
+
+import '../data/contribution_repository.dart';
+
+final apiContributionRepositoryProvider = Provider<ApiContributionRepository>(
+  (ref) => ApiContributionRepository(ref.watch(dioProvider)),
+);

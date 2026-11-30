@@ -1,6 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../core/network/client.dart';
 import '../../../core/network/data/concurrency.dart';
 import '../../../core/network/data/wire_models.dart';
 import '../../../core/network/failure_mapper.dart';
@@ -36,7 +34,3 @@ class ApiContributionRepository {
     }
   }
 }
-
-final apiContributionRepositoryProvider = Provider<ApiContributionRepository>(
-  (ref) => ApiContributionRepository(ref.watch(dioProvider)),
-);

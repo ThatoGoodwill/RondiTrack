@@ -1,14 +1,21 @@
 import 'package:dio/dio.dart';
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ronditrack_mobile/core/data/app_database.dart';
+import 'package:ronditrack_mobile/core/data/database_provider.dart';
 import 'package:ronditrack_mobile/core/config/app_config.dart';
 import 'package:ronditrack_mobile/core/network/client.dart';
 import 'package:ronditrack_mobile/core/network/data/concurrency.dart';
 import 'package:ronditrack_mobile/core/network/session.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test('bearer is added to every request and a 403 does not clear the token', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
     final container = ProviderContainer(overrides: [
+      appDatabaseProvider.overrideWithValue(db),
       appConfigProvider.overrideWithValue(AppConfig(
         flavor: 'prod', apiBaseUrl: Uri.parse('https://example.invalid'))),
     ]);
