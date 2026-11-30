@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
@@ -76,6 +77,28 @@ void main() {
     expect(sent, [key, key]);
     expect(await outbox.pendingCount(), 0);
     expect(await outbox.isPending(key), isFalse);
+  });
+
+  test('two concurrent sync calls cannot submit the same payment twice', () async {
+    final started = Completer<void>();
+    final release = Completer<void>();
+    var requests = 0;
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    final outbox = ContributionOutbox(db, scriptedDio(onPost: (request) async {
+      requests++;
+      started.complete();
+      await release.future;
+      return Response<dynamic>(requestOptions: request, statusCode: 201);
+    }));
+    await outbox.queue(stokvelId: stokvel, cycleId: cycle, amountCents: 25000);
+    final first = outbox.sendPending();
+    await started.future;
+    final second = outbox.sendPending();
+    release.complete();
+    await Future.wait([first, second]);
+    expect(requests, 1);
+    expect(await outbox.pendingCount(), 0);
   });
 
   test('429 retains the same key and waits as directed by API', () async {
