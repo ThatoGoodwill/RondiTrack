@@ -5,6 +5,11 @@ on:
     paths:
       - 'mobile/**'
       - '.github/workflows/ronditrack-demo-apk.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/ronditrack-demo-apk.yml'
   workflow_dispatch:
 
 permissions:
@@ -34,10 +39,25 @@ jobs:
       - name: Build dev debug APK for emulator demonstration
         working-directory: mobile
         run: flutter build apk --debug --flavor dev --dart-define-from-file=config/dev.json
+      - name: Preserve emulator APK before building phone variant
+        working-directory: mobile
+        run: cp build/app/outputs/flutter-apk/app-dev-debug.apk build/app/outputs/flutter-apk/ronditrack-emulator-debug.apk
+      - name: Build USB debug APK for physical Android phone
+        working-directory: mobile
+        run: |
+          flutter build apk --debug --flavor dev --dart-define-from-file=config/usb.json
+          cp build/app/outputs/flutter-apk/app-dev-debug.apk build/app/outputs/flutter-apk/ronditrack-usb-debug.apk
+      - name: Upload USB phone demo APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ronditrack-usb-debug-apk
+          path: mobile/build/app/outputs/flutter-apk/ronditrack-usb-debug.apk
+          if-no-files-found: error
+          retention-days: 7
       - name: Upload unsigned-for-release dev demo APK
         uses: actions/upload-artifact@v4
         with:
           name: ronditrack-dev-debug-apk
-          path: mobile/build/app/outputs/flutter-apk/app-dev-debug.apk
+          path: mobile/build/app/outputs/flutter-apk/ronditrack-emulator-debug.apk
           if-no-files-found: error
           retention-days: 7
