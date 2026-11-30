@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ronditrack_mobile/core/network/failure.dart';
 import 'package:ronditrack_mobile/features/home/data/fake_home_repository.dart';
 import 'package:ronditrack_mobile/features/home/domain/home_repository.dart';
 import 'package:ronditrack_mobile/features/home/domain/models.dart';
 import 'package:ronditrack_mobile/features/home/presentation/home_screen.dart';
 import 'package:ronditrack_mobile/core/auth/auth_state.dart';
 import 'package:ronditrack_mobile/features/home/presentation/providers.dart';
+
+class LeratoAuth extends FakeAuth {
+  @override
+  String? build() => 'lerato';
+}
 
 class NomsaAuth extends FakeAuth {
   @override
@@ -15,16 +21,17 @@ class NomsaAuth extends FakeAuth {
 
 class FailingHomeRepository implements HomeRepository {
   @override
-  Future<List<HomeEntry>> loadHome(String persona) async => throw StateError('offline');
+  Future<List<HomeEntry>> loadHome(String persona) async => throw const OfflineFailure();
   @override
   Future<StokvelDetails> loadDetail(String persona, String stokvelId) async =>
-    throw StateError('offline');
+    throw const OfflineFailure();
 }
 
 void main() {
   testWidgets('home renders cards for a member who is treasurer elsewhere', (tester) async {
     await tester.pumpWidget(ProviderScope(
-      overrides: [homeRepositoryProvider.overrideWithValue(
+      overrides: [fakeAuthProvider.overrideWith(LeratoAuth.new),
+        homeRepositoryProvider.overrideWithValue(
         const FakeHomeRepository(delay: Duration.zero))],
       child: const MaterialApp(home: HomeScreen()),
     ));
@@ -47,7 +54,8 @@ void main() {
   testWidgets('a repository failure offers retry', (tester) async {
     await tester.pumpWidget(ProviderScope(
       retry: (count, error) => null,
-      overrides: [homeRepositoryProvider.overrideWithValue(FailingHomeRepository())],
+      overrides: [fakeAuthProvider.overrideWith(LeratoAuth.new),
+        homeRepositoryProvider.overrideWithValue(FailingHomeRepository())],
       child: const MaterialApp(home: HomeScreen()),
     ));
     await tester.pumpAndSettle();

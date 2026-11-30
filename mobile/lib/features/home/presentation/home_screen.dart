@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/money/cents.dart';
+import '../../../core/widgets/failure_message.dart';
 import '../../../core/routing/routes.dart';
 import '../domain/models.dart';
 import 'providers.dart';
@@ -9,18 +10,27 @@ class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
   @override Widget build(BuildContext context, WidgetRef ref) {
     final home = ref.watch(memberHomeProvider);
+    final cached = ref.watch(cacheHealthProvider);
     return Scaffold(appBar: AppBar(title: const Text('RondiTrack')),
-      body: home.when(
+      body: Column(children: [
+        if (cached.isStale) MaterialBanner(
+          content: Text('Showing saved information. Updated: '
+            '${cached.lastUpdated?.toLocal().toIso8601String() ?? "unknown"}'),
+          actions: [TextButton(
+            onPressed: () => ref.invalidate(memberHomeProvider),
+            child: const Text('Try again'))],
+        ),
+        Expanded(child: home.when(
         loading: () => const Center(child: CircularProgressIndicator(key: Key('home-loading'))),
-        error: (e, _) => Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('Could not load your stokvels'),
-          TextButton(onPressed: () => ref.invalidate(memberHomeProvider), child: const Text('Try again'))])),
+        error: (e, _) => FailureMessage(error: e,
+          retry: () => ref.invalidate(memberHomeProvider)),
         data: (entries) => entries.isEmpty
           ? const Center(child: Padding(padding: EdgeInsets.all(20),
             child: Text('You do not belong to any stokvels yet. Ask for an invite.')))
           : RefreshIndicator(onRefresh: () => ref.refresh(memberHomeProvider.future).then<void>((_) {}),
             child: ListView.builder(key: const Key('home-list'), itemCount: entries.length,
-              itemBuilder: (context, i) => _card(context, entries[i])))));
+              itemBuilder: (context, i) => _card(context, entries[i]))))),
+      ]));
   }
   Widget _card(BuildContext context, HomeEntry entry) {
     final cycle = entry.currentCycle;

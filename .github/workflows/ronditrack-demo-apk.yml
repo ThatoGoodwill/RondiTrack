@@ -1,0 +1,43 @@
+name: RondiTrack dev demo APK
+
+on:
+  pull_request:
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/ronditrack-demo-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: stable
+      - name: Scaffold Android project
+        working-directory: mobile
+        run: flutter create . --org za.co.thatogoodwill --project-name ronditrack_mobile --platforms android,ios
+      - name: Set build flavours and dev network security
+        working-directory: mobile
+        run: python3 tool/setup_android_flavors.py
+      - name: Resolve dependencies
+        working-directory: mobile
+        run: flutter pub get
+      - name: Generate Dart models
+        working-directory: mobile
+        run: dart run build_runner build
+      - name: Build dev debug APK for emulator demonstration
+        working-directory: mobile
+        run: flutter build apk --debug --flavor dev --dart-define-from-file=config/dev.json
+      - name: Upload unsigned-for-release dev demo APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ronditrack-dev-debug-apk
+          path: mobile/build/app/outputs/flutter-apk/app-dev-debug.apk
+          if-no-files-found: error
+          retention-days: 7
