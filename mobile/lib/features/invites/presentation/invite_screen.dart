@@ -4,7 +4,6 @@ import '../../../core/network/failure.dart';
 import '../../../core/routing/routes.dart';
 import '../../home/presentation/providers.dart';
 import 'providers.dart';
-import '../data/invite_repository.dart';
 
 class InviteScreen extends ConsumerStatefulWidget {
   const InviteScreen({required this.code, super.key});
@@ -22,7 +21,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
     if (_joining) return;
     setState(() { _joining = true; _error = null; });
     try {
-      final stokvelId = await ref.read(inviteRepositoryProvider).join(widget.code);
+      final stokvelId = await joinInvite(ref, widget.code);
       ref.invalidate(memberHomeProvider);
       if (mounted) StokvelDestination(stokvelId).go(context);
     } on Object catch (error) {

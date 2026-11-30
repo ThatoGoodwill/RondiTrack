@@ -83,7 +83,7 @@ class SessionManager {
     try {
       final response = await dio.post<dynamic>('/api/v1/auth/login',
           data: {'email': email, 'password': password});
-      return _accept(response, epoch, persona);
+      return await _accept(response, epoch, persona);
     } on Object catch (error) {
       throw mapFailure(error);
     }
@@ -149,7 +149,7 @@ class SessionManager {
     try {
       final response = await dio.post<dynamic>('/api/v1/auth/refresh',
           options: Options(headers: {'Cookie': '$cookieName=$cookie'}));
-      return _accept(response, epoch, 'authenticated');
+      return await _accept(response, epoch, 'authenticated');
     } on DioException catch (error) {
       final failure = mapFailure(error);
       // Only the refresh endpoint's own 401 invalidates the session.

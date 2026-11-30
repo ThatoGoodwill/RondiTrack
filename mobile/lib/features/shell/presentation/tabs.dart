@@ -33,8 +33,8 @@ class ProfileScreen extends ConsumerWidget {
           subtitle: Text(persona ?? 'Signed out')),
         ListTile(title: const Text('Sign out'),
           leading: const Icon(Icons.logout),
-          onTap: () {
-            ref.read(sessionManagerProvider).signOut();
+          onTap: () async {
+            await ref.read(sessionManagerProvider).signOut();
           }),
       ]));
   }
