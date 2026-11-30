@@ -23,7 +23,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final error = failure;
     if (error is ValidationFailure) {
       final messages = error.fields[name];
-      return messages == null ? null : messages.join(', ');
+      return messages?.join(', ');
     }
     return null;
   }
