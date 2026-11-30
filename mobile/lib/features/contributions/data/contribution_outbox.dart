@@ -22,7 +22,12 @@ class ContributionOutbox {
     final existing = await (db.select(db.pendingContributions)
       ..where((row) => row.stokvelId.equals(stokvelId) &
         row.cycleId.equals(cycleId))).getSingleOrNull();
-    if (existing != null) return existing.key; // one tap, one pending payment
+    if (existing != null) {
+      if (existing.amountCents != amountCents) {
+        throw const ConflictFailure(); // never silently substitute an earlier amount
+      }
+      return existing.key; // repeated tap reuses the exact same intent
+    }
     final key = const Uuid().v4();
     await db.into(db.pendingContributions).insert(
       PendingContributionsCompanion.insert(
