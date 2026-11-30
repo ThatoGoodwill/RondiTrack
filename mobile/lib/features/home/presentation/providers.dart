@@ -6,6 +6,7 @@ import '../../../core/network/failure.dart';
 import '../data/api_home_repository.dart';
 import '../../../core/data/database_provider.dart';
 import '../../../core/data/cache_health.dart';
+export '../../../core/data/cache_health.dart' show cacheHealthProvider;
 import '../domain/home_repository.dart';
 import '../domain/models.dart';
 import '../../activity/data/api_activity_repository.dart';
